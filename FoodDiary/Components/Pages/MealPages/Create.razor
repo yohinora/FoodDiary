@@ -1,16 +1,20 @@
 @page "/meals/create"
-@using FoodDiary.Models
 @using Microsoft.EntityFrameworkCore
+@using Microsoft.Data.Sqlite
 @using FoodDiary.Models
 @inject IDbContextFactory<FoodDiary.Data.FoodDiaryContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Create</PageTitle>
+<PageTitle>Додати прийом їжі</PageTitle>
 
-<h1>Create</h1>
+<h1>Додати прийом їжі</h1>
 
-<h2>Meal</h2>
+<h2>Прийом їжі</h2>
 <hr />
+@if (error is not null)
+{
+    <div class="alert alert-danger">@error</div>
+}
 <div class="row">
     <div class="col-md-4">
         <EditForm method="post" Model="Meal" OnValidSubmit="AddMeal" FormName="create" Enhance>
@@ -24,12 +28,11 @@
             <div class="mb-3">
                 <label for="type" class="form-label">Type:</label> 
                 <InputSelect id="type" @bind-Value="Meal.Type" class="form-select">
-    @foreach (var t in Enum.GetValues<MealType>())
-    {
-        <option value="@t">@t</option>
-    }
-</InputSelect>
-
+                    @foreach (var t in Enum.GetValues<MealType>())
+                    {
+                        <option value="@t">@t</option>
+                    }
+                </InputSelect>
                 <ValidationMessage For="() => Meal.Type" class="text-danger" /> 
             </div>        
             <div class="mb-3">
@@ -68,16 +71,33 @@
 
 @code {
     [SupplyParameterFromForm]
-    private Meal Meal { get; set; } = default!;
+    private Meal Meal { get; set; } = new() { EatenOn = DateOnly.FromDateTime(DateTime.Today) };
 
-    protected override void OnInitialized() => Meal ??= new();
+    private string? error;
 
-    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
     private async Task AddMeal()
     {
+        error = null;
+
+        if (Meal.PlannedCalories > 0 && Meal.ActualCalories > Meal.PlannedCalories * 3)
+        {
+            error = "Фактична калорійність не може перевищувати планову більш ніж у 3 рази — перевірте введені числа";
+            return;
+        }
+
         using var context = DbFactory.CreateDbContext();
         context.Meals.Add(Meal);
-        await context.SaveChangesAsync();
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex)
+            when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })
+        {
+            error = "Така страва для цього прийому їжі та дати вже є в щоденнику";
+            return;
+        }
+
         NavigationManager.NavigateTo("/meals");
     }
 }

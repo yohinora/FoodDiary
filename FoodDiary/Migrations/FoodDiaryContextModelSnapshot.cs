@@ -28,12 +28,14 @@ namespace FoodDiary.Migrations
 
                     b.Property<string>("DishName")
                         .IsRequired()
+                        .HasMaxLength(150)
                         .HasColumnType("TEXT");
 
                     b.Property<DateOnly>("EatenOn")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Note")
+                        .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("PlannedCalories")
@@ -46,6 +48,9 @@ namespace FoodDiary.Migrations
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DishName", "Type", "EatenOn")
+                        .IsUnique();
 
                     b.ToTable("Meals");
                 });

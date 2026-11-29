@@ -1,15 +1,15 @@
 @page "/meals/edit"
-@using FoodDiary.Models
 @using Microsoft.EntityFrameworkCore
+@using Microsoft.Data.Sqlite
 @using FoodDiary.Models
 @inject IDbContextFactory<FoodDiary.Data.FoodDiaryContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Edit</PageTitle>
+<PageTitle>Редагувати прийом їжі</PageTitle>
 
-<h1>Edit</h1>
+<h1>Редагувати прийом їжі</h1>
 
-<h2>Meal</h2>
+<h2>Прийом їжі</h2>
 <hr />
 @if (Meal is null)
 {
@@ -17,6 +17,10 @@
 }
 else
 {
+    @if (error is not null)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
     <div class="row">
         <div class="col-md-4">
             <EditForm method="post" Model="Meal" OnValidSubmit="UpdateMeal" FormName="edit" Enhance>
@@ -30,13 +34,12 @@ else
                 </div>
                 <div class="mb-3">
                     <label for="type" class="form-label">Type:</label>
-<InputSelect id="type" @bind-Value="Meal.Type" class="form-select">
-    @foreach (var t in Enum.GetValues<MealType>())
-    {
-        <option value="@t">@t</option>
-    }
-</InputSelect>
-
+                    <InputSelect id="type" @bind-Value="Meal.Type" class="form-select">
+                        @foreach (var t in Enum.GetValues<MealType>())
+                        {
+                            <option value="@t">@t</option>
+                        }
+                    </InputSelect>
                     <ValidationMessage For="() => Meal.Type" class="text-danger" />
                 </div>
                 <div class="mb-3">
@@ -81,6 +84,8 @@ else
     [SupplyParameterFromForm]
     private Meal? Meal { get; set; }
 
+    private string? error;
+
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
@@ -92,10 +97,16 @@ else
         }
     }
 
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
     private async Task UpdateMeal()
     {
+        error = null;
+
+        if (Meal!.PlannedCalories > 0 && Meal.ActualCalories > Meal.PlannedCalories * 3)
+        {
+            error = "Фактична калорійність не може перевищувати планову більш ніж у 3 рази — перевірте введені числа";
+            return;
+        }
+
         using var context = DbFactory.CreateDbContext();
         context.Attach(Meal!).State = EntityState.Modified;
 
@@ -113,6 +124,12 @@ else
             {
                 throw;
             }
+        }
+        catch (DbUpdateException ex)
+            when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })
+        {
+            error = "Така страва для цього прийому їжі та дати вже є в щоденнику";
+            return;
         }
 
         NavigationManager.NavigateTo("/meals");
