@@ -16,22 +16,7 @@
         <p><em>Loading...</em></p>
     }
     else {
-        <dl class="row">
-            <dt class="col-sm-2">DishName</dt>
-            <dd class="col-sm-10">@meal.DishName</dd>
-            <dt class="col-sm-2">Type</dt>
-            <dd class="col-sm-10">@meal.Type</dd>
-            <dt class="col-sm-2">WeightGrams</dt>
-            <dd class="col-sm-10">@meal.WeightGrams</dd>
-            <dt class="col-sm-2">PlannedCalories</dt>
-            <dd class="col-sm-10">@meal.PlannedCalories</dd>
-            <dt class="col-sm-2">ActualCalories</dt>
-            <dd class="col-sm-10">@meal.ActualCalories</dd>
-            <dt class="col-sm-2">EatenOn</dt>
-            <dd class="col-sm-10">@meal.EatenOn</dd>
-            <dt class="col-sm-2">Note</dt>
-            <dd class="col-sm-10">@meal.Note</dd>
-        </dl>
+     <MealCard Meal="meal" Caption="Подробиці прийому їжі" />
         <div>
             <a href="@($"/meals/edit?id={meal.Id}")">Edit</a> |
             <a href="@($"/meals")">Back to List</a>
