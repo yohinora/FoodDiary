@@ -1,0 +1,83 @@
+@page "/meals/create"
+@using FoodDiary.Models
+@using Microsoft.EntityFrameworkCore
+@using FoodDiary.Models
+@inject IDbContextFactory<FoodDiary.Data.FoodDiaryContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Meal</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Meal" OnValidSubmit="AddMeal" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="dishname" class="form-label">DishName:</label> 
+                <InputText id="dishname" @bind-Value="Meal.DishName" class="form-control" /> 
+                <ValidationMessage For="() => Meal.DishName" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="type" class="form-label">Type:</label> 
+                <InputSelect id="type" @bind-Value="Meal.Type" class="form-select">
+    @foreach (var t in Enum.GetValues<MealType>())
+    {
+        <option value="@t">@t</option>
+    }
+</InputSelect>
+
+                <ValidationMessage For="() => Meal.Type" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="weightgrams" class="form-label">WeightGrams:</label> 
+                <InputNumber id="weightgrams" @bind-Value="Meal.WeightGrams" class="form-control" /> 
+                <ValidationMessage For="() => Meal.WeightGrams" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="plannedcalories" class="form-label">PlannedCalories:</label> 
+                <InputNumber id="plannedcalories" @bind-Value="Meal.PlannedCalories" class="form-control" /> 
+                <ValidationMessage For="() => Meal.PlannedCalories" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="actualcalories" class="form-label">ActualCalories:</label> 
+                <InputNumber id="actualcalories" @bind-Value="Meal.ActualCalories" class="form-control" /> 
+                <ValidationMessage For="() => Meal.ActualCalories" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="eatenon" class="form-label">EatenOn:</label> 
+                <InputDate id="eatenon" @bind-Value="Meal.EatenOn" class="form-control" /> 
+                <ValidationMessage For="() => Meal.EatenOn" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="note" class="form-label">Note:</label> 
+                <InputText id="note" @bind-Value="Meal.Note" class="form-control" /> 
+                <ValidationMessage For="() => Meal.Note" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/meals">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Meal Meal { get; set; } = default!;
+
+    protected override void OnInitialized() => Meal ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddMeal()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Meals.Add(Meal);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/meals");
+    }
+}

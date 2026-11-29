@@ -1,0 +1,79 @@
+@page "/meals/delete"
+@using Microsoft.EntityFrameworkCore
+@using FoodDiary.Models
+@inject IDbContextFactory<FoodDiary.Data.FoodDiaryContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Delete</PageTitle>
+
+<h1>Delete</h1>
+
+<p>Are you sure you want to delete this?</p>
+<div>
+    <h2>Meal</h2>
+    <hr />
+    @if (meal is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">DishName</dt>
+            <dd class="col-sm-10">@meal.DishName</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Type</dt>
+            <dd class="col-sm-10">@meal.Type</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">WeightGrams</dt>
+            <dd class="col-sm-10">@meal.WeightGrams</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">PlannedCalories</dt>
+            <dd class="col-sm-10">@meal.PlannedCalories</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">ActualCalories</dt>
+            <dd class="col-sm-10">@meal.ActualCalories</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">EatenOn</dt>
+            <dd class="col-sm-10">@meal.EatenOn</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Note</dt>
+            <dd class="col-sm-10">@meal.Note</dd>
+        </dl>
+        <EditForm method="post" Model="meal" OnValidSubmit="DeleteMeal" FormName="delete" Enhance>
+            <button type="submit" class="btn btn-danger" disabled="@(meal is null)">Delete</button> |
+            <a href="/meals">Back to List</a>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private Meal? meal;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        meal = await context.Meals.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (meal is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+
+    private async Task DeleteMeal()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Meals.Remove(meal!);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/meals");
+    }
+}

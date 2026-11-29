@@ -1,0 +1,126 @@
+@page "/meals/edit"
+@using FoodDiary.Models
+@using Microsoft.EntityFrameworkCore
+@using FoodDiary.Models
+@inject IDbContextFactory<FoodDiary.Data.FoodDiaryContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Meal</h2>
+<hr />
+@if (Meal is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Meal" OnValidSubmit="UpdateMeal" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="Meal.Id" value="@Meal.Id" />
+                <div class="mb-3">
+                    <label for="dishname" class="form-label">DishName:</label>
+                    <InputText id="dishname" @bind-Value="Meal.DishName" class="form-control" />
+                    <ValidationMessage For="() => Meal.DishName" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="type" class="form-label">Type:</label>
+<InputSelect id="type" @bind-Value="Meal.Type" class="form-select">
+    @foreach (var t in Enum.GetValues<MealType>())
+    {
+        <option value="@t">@t</option>
+    }
+</InputSelect>
+
+                    <ValidationMessage For="() => Meal.Type" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="weightgrams" class="form-label">WeightGrams:</label>
+                    <InputNumber id="weightgrams" @bind-Value="Meal.WeightGrams" class="form-control" />
+                    <ValidationMessage For="() => Meal.WeightGrams" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="plannedcalories" class="form-label">PlannedCalories:</label>
+                    <InputNumber id="plannedcalories" @bind-Value="Meal.PlannedCalories" class="form-control" />
+                    <ValidationMessage For="() => Meal.PlannedCalories" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="actualcalories" class="form-label">ActualCalories:</label>
+                    <InputNumber id="actualcalories" @bind-Value="Meal.ActualCalories" class="form-control" />
+                    <ValidationMessage For="() => Meal.ActualCalories" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="eatenon" class="form-label">EatenOn:</label>
+                    <InputDate id="eatenon" @bind-Value="Meal.EatenOn" class="form-control" />
+                    <ValidationMessage For="() => Meal.EatenOn" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="note" class="form-label">Note:</label>
+                    <InputText id="note" @bind-Value="Meal.Note" class="form-control" />
+                    <ValidationMessage For="() => Meal.Note" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/meals">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private Meal? Meal { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        Meal ??= await context.Meals.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (Meal is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateMeal()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Meal!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!MealExists(Meal!.Id))
+            {
+                NavigationManager.NotFound();
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/meals");
+    }
+
+    private bool MealExists(int id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Meals.Any(e => e.Id == id);
+    }
+}
