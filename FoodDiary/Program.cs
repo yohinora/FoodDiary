@@ -1,9 +1,14 @@
 using FoodDiary.Components;
+using Microsoft.EntityFrameworkCore;
+using FoodDiary.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents();
+builder.Services.AddDbContextFactory<FoodDiaryContext>(o =>
+    o.UseSqlite("Data Source=fooddiary.db"));
+builder.Services.AddQuickGridEntityFrameworkAdapter();
 
 var app = builder.Build();
 
